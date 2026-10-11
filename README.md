@@ -1,10 +1,8 @@
 # Concurrency Kit for Lua
 
-[![13.5-RELEASE Build Status](https://api.cirrus-ci.com/github/ryan-moeller/flua-ck.svg?branch=main&task=releases/amd64/13.5-RELEASE)](https://cirrus-ci.com/github/ryan-moeller/flua-ck)
-[![14.4-RELEASE Build Status](https://api.cirrus-ci.com/github/ryan-moeller/flua-ck.svg?branch=main&task=releases/amd64/14.4-RELEASE)](https://cirrus-ci.com/github/ryan-moeller/flua-ck)
-[![15.0-RELEASE Build Status](https://api.cirrus-ci.com/github/ryan-moeller/flua-ck.svg?branch=main&task=releases/amd64/15.0-RELEASE)](https://cirrus-ci.com/github/ryan-moeller/flua-ck)
+[![FreeBSD 15.1](https://github.com/ryan-moeller/flua-ck/workflows/FreeBSD%2015.1/badge.svg)](https://github.com/ryan-moeller/flua-ck/actions/workflows/test.yml)
 
-ck - Lua bindings for Concurrency Kit
+ck - FreeBSD Lua bindings for Concurrency Kit
 
 ## Description
 

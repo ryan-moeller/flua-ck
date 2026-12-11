@@ -473,7 +473,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 #define SERDE_PR_UNARY_LOAD_CHECKS(idx) ({})
 #define SERDE_PR_UNARY_LOAD_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_UNARY_LOAD_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_UNARY_LOAD_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PUSH(L, PR(p)); 1; \
 })
 
@@ -482,28 +482,42 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_UNARY_STORE_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_UNARY_STORE_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_UNARY_STORE_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PR(p, TO(L, idx)); 0; \
 })
 
 #define SERDE_PR_UNARY_ARITHMETIC_CHECKS(idx) ({})
 #define SERDE_PR_UNARY_ARITHMETIC_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_UNARY_ARITHMETIC_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_UNARY_ARITHMETIC_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PR(p); 0; \
 })
 
 #define SERDE_PR_UNARY_ARITHMETIC_Z_CHECKS(idx) ({})
 #define SERDE_PR_UNARY_ARITHMETIC_Z_LIST(X, ...) \
 	SERDE_F_BITWISE_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_UNARY_ARITHMETIC_Z_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_UNARY_ARITHMETIC_Z_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	lua_pushboolean(L, PR(p)); 1; \
+})
+
+/*
+ * UNARY_ARITHMETIC_Z for an op that ck has only as OP_zero(target, &zero),
+ * not OP_is_zero(target) (neg; see pr.h): same Lua method, OP_is_zero, but
+ * it calls the OP_zero form, named from the trailing OP and CKT.
+ */
+#define SERDE_PR_UNARY_ARITHMETIC_ZP_CHECKS(idx) ({})
+#define SERDE_PR_UNARY_ARITHMETIC_ZP_LIST(X, ...) \
+	SERDE_F_BITWISE_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
+#define SERDE_PR_UNARY_ARITHMETIC_ZP_IMPL(idx, PR, PUSH, TO, CT, DT, OP, CKT) ({ \
+	bool zero; \
+	CK_PR(OP, CKT, _zero)(p, &zero); \
+	lua_pushboolean(L, zero); 1; \
 })
 
 #define SERDE_PR_UNARY_BITWISE_CHECKS(idx) ({})
 #define SERDE_PR_UNARY_BITWISE_LIST(X, ...) \
 	SERDE_F_BITWISE_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_UNARY_BITWISE_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_UNARY_BITWISE_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PR(p); 0; \
 })
 
@@ -512,7 +526,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_BINARY_ARITHMETIC_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_BINARY_ARITHMETIC_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_BINARY_ARITHMETIC_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PR(p, (DT)TO(L, idx)); 0; \
 })
 
@@ -521,7 +535,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_BINARY_BITWISE_LIST(X, ...) \
 	SERDE_F_BITWISE_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_BINARY_BITWISE_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_BINARY_BITWISE_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PR(p, (DT)TO(L, idx)); 0; \
 })
 
@@ -530,7 +544,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_BINARY_FAA_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_BINARY_FAA_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_BINARY_FAA_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PUSH(L, (CT)PR(p, (DT)TO(L, idx))); 1; \
 })
 
@@ -539,7 +553,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_BINARY_FAS_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_BINARY_FAS_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_BINARY_FAS_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	PUSH(L, PR(p, TO(L, idx))); 1; \
 })
 
@@ -549,7 +563,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_TERNARY_CAS_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_TERNARY_CAS_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_TERNARY_CAS_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	lua_pushboolean(L, PR(p, TO(L, idx), TO(L, idx + 1))); 1; \
 })
 
@@ -559,7 +573,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_TERNARY_CAS_VALUE_LIST(X, ...) \
 	SERDE_F_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_TERNARY_CAS_VALUE_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_TERNARY_CAS_VALUE_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	CT original; \
 	lua_pushboolean(L, PR(p, TO(L, idx), TO(L, idx + 1), &original)); \
 	PUSH(L, original); 2; \
@@ -570,7 +584,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 })
 #define SERDE_PR_BIT_RMW_LIST(X, ...) \
 	SERDE_F_BITRMW_TYPES_LIST(SERDE_T_EXPANDER, X, __VA_ARGS__)
-#define SERDE_PR_BIT_RMW_IMPL(idx, PR, PUSH, TO, CT, DT) ({ \
+#define SERDE_PR_BIT_RMW_IMPL(idx, PR, PUSH, TO, CT, DT, ...) ({ \
 	lua_pushboolean(L, PR(p, lua_tointeger(L, idx))); 1; \
 })
 
@@ -578,7 +592,7 @@ static int l_ck_shared_pr_rfo(lua_State *L)
 	case SERDE_##ST: { \
 		CT *p = &sharedp->PUSH; \
 		return (SERDE_PR_##CLASS##_IMPL(2, CK_PR(OP, CKT, VARIANT), \
-		    lua_push##PUSH, lua_to##TO, CT, DT)); \
+		    lua_push##PUSH, lua_to##TO, CT, DT, OP, CKT)); \
 	}
 
 #define SERDE_PR_OP(F, FV, OP, VARIANT, CLASS, ...) \
@@ -931,7 +945,7 @@ l_ck_shared_pr_md128_##NAME##_i_##OP##VARIANT(lua_State *L) \
 \
 	p = &sharedp->NAME[i]; \
 	return (SERDE_PR_##CLASS##_IMPL(2, CK_PR(OP, CKT, VARIANT), \
-	    lua_push##PUSH, lua_to##TO, CT, DT)); \
+	    lua_push##PUSH, lua_to##TO, CT, DT, OP, CKT)); \
 }
 
 #define SERDE_PR128_VIEW_I_OP(OP, NAME, PUSH, TO, CKT, CT, DT, FT, ...) \

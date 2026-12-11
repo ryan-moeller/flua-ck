@@ -64,7 +64,7 @@
 #define PR_OP_NEG(X, ...) \
 	X(NEG,   ,       neg,   ,         UNARY_ARITHMETIC,   __VA_ARGS__)
 #define PR_OP_NEG_Z(X, ...) \
-	X(NEG,   _ZERO,  neg,   _is_zero, UNARY_ARITHMETIC_Z, __VA_ARGS__)
+	X(NEG,   _ZERO,  neg,   _is_zero, UNARY_ARITHMETIC_ZP,__VA_ARGS__)
 #define PR_OP_NOT(X, ...) \
 	X(NOT,   ,       not,   ,         UNARY_BITWISE,      __VA_ARGS__)
 #define PR_OP_OR(X, ...) \
@@ -825,6 +825,56 @@
 #define PR_OP_LOAD_UINT PR_OP_LOAD
 #else
 #define PR_OP_LOAD_UINT PR_OP_UNIMPLEMENTED
+#endif
+
+/*
+ * ck documents only ck_pr_neg_*_zero(target, bool *z) for neg (unlike inc
+ * and dec, which also have *_is_zero()), but as of ck 0.7.2:
+ *  - x86 sets CK_F_PR_NEG_*_ZERO yet defines only ck_pr_neg_*_is_zero(),
+ *    and the generic ck_pr.h does not fill in *_zero() for it the way it
+ *    does for inc and dec;
+ *  - riscv64 sets CK_F_PR_NEG_{32,64,INT,UINT,PTR}_ZERO and defines neither.
+ * No feature macro tells these apart, so repeat ck_pr.h's own choice of
+ * architecture header.  Drop this when ck is fixed.
+ */
+#if !CK_USE_CC_BUILTINS && (defined(__x86_64__) || defined(__x86__))
+#define PR_NEG_ZERO_FROM_IS_ZERO(S, M)					\
+	CK_CC_INLINE static void					\
+	ck_pr_neg_##S##_zero(M *target, bool *zero)			\
+	{								\
+		*zero = ck_pr_neg_##S##_is_zero(target);		\
+	}
+#ifdef CK_F_PR_NEG_8_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(8, uint8_t)
+#endif
+#ifdef CK_F_PR_NEG_16_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(16, uint16_t)
+#endif
+#ifdef CK_F_PR_NEG_32_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(32, uint32_t)
+#endif
+#ifdef CK_F_PR_NEG_64_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(64, uint64_t)
+#endif
+#ifdef CK_F_PR_NEG_CHAR_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(char, char)
+#endif
+#ifdef CK_F_PR_NEG_INT_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(int, int)
+#endif
+#ifdef CK_F_PR_NEG_UINT_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(uint, unsigned int)
+#endif
+#ifdef CK_F_PR_NEG_PTR_ZERO
+PR_NEG_ZERO_FROM_IS_ZERO(ptr, void)
+#endif
+#undef PR_NEG_ZERO_FROM_IS_ZERO
+#elif !CK_USE_CC_BUILTINS && defined(__riscv) && __riscv_xlen == 64
+#undef CK_F_PR_NEG_32_ZERO
+#undef CK_F_PR_NEG_64_ZERO
+#undef CK_F_PR_NEG_INT_ZERO
+#undef CK_F_PR_NEG_UINT_ZERO
+#undef CK_F_PR_NEG_PTR_ZERO
 #endif
 
 #ifdef CK_F_PR_NEG_8

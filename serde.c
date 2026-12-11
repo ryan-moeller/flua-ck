@@ -520,7 +520,7 @@ loadsharedimpl(lua_State *L, const void * _Nonnull p, bool * _Nonnull envp)
 const void *
 loadshared(lua_State *L, const void * _Nonnull p)
 {
-	bool env;
+	bool env = false;
 
 	if ((p = loadsharedimpl(L, p, &env)) == NULL || env) {
 		if (env) {

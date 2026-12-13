@@ -1190,7 +1190,8 @@ luaopen_ck_shared(lua_State *L)
 	luaL_newmetatable(L, SHARED_PR128_VIEW_I_METATABLE(NAME)); \
 	lua_pushvalue(L, -1); \
 	lua_setfield(L, -2, "__index"); \
-	luaL_setfuncs(L, l_ck_shared_pr_md128_##NAME##_i_meta, 0);
+	luaL_setfuncs(L, l_ck_shared_pr_md128_##NAME##_i_meta, 0); \
+	lua_pop(L, 2);
 	SERDE_PR128_TYPES_LIST(MD128_VIEW_META)
 #undef MD128_VIEW_META
 

@@ -130,13 +130,14 @@ register_epoch_record(lua_State *L)
 	 * Once registered, a record must survive for the lifetime of
 	 * serde_cache_epoch.  So, we have to allocate it on the heap but keep a
 	 * lightuserdata uservalue for GC to reclaim and unregister the record
-	 * when this thread is closed.
+	 * when this thread is closed.  A closed thread's record is reused.
 	 */
-	if ((record = ck_epoch_recycle(&serde_cache_epoch, NULL)) == NULL &&
-	    (record = malloc(sizeof(*record))) == NULL) {
-		fatal(L, "malloc", ENOMEM);
+	if ((record = ck_epoch_recycle(&serde_cache_epoch, NULL)) == NULL) {
+		if ((record = malloc(sizeof(*record))) == NULL) {
+			fatal(L, "malloc", ENOMEM);
+		}
+		ck_epoch_register(&serde_cache_epoch, record, NULL);
 	}
-	ck_epoch_register(&serde_cache_epoch, record, NULL);
 	thread_serde_cache_record = record;
 	new(L, record, CK_EPOCH_RECORD_METATABLE);
 	lua_rawsetp(L, LUA_REGISTRYINDEX, &serde_cache_epoch);

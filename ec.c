@@ -50,14 +50,30 @@ gettime(const struct ck_ec_ops *ops __unused, struct timespec *out)
 	return (clock_gettime(CLOCK_MONOTONIC, out));
 }
 
+/* ck_ec deadlines are absolute times on the gettime() clock. */
+static void
+waituntil(const void *address, int op, unsigned long expected,
+    const struct timespec *deadline)
+{
+	struct _umtx_time timeout;
+
+	if (deadline == NULL) {
+		_umtx_op(__DECONST(void *, address), op, expected, NULL, NULL);
+		return;
+	}
+	timeout._timeout = *deadline;
+	timeout._flags = UMTX_ABSTIME;
+	timeout._clockid = CLOCK_MONOTONIC;
+	_umtx_op(__DECONST(void *, address), op, expected,
+	    (void *)(uintptr_t)sizeof(timeout), &timeout);
+}
+
 static void
 wait32(const struct ck_ec_wait_state *state __unused, const uint32_t *address,
     uint32_t expected, const struct timespec *deadline)
 {
 	assert(state->ops == &system_ec_ops);
-	_umtx_op(__DECONST(uint32_t *, address), UMTX_OP_WAIT_UINT, expected,
-	    (void *)(uintptr_t)sizeof(*deadline),
-	    __DECONST(struct timespec *, deadline));
+	waituntil(address, UMTX_OP_WAIT_UINT, expected, deadline);
 }
 
 static void
@@ -65,9 +81,7 @@ wait64(const struct ck_ec_wait_state *state __unused, const uint64_t *address,
     uint64_t expected, const struct timespec *deadline)
 {
 	assert(state->ops == &system_ec_ops);
-	_umtx_op(__DECONST(uint64_t *, address), UMTX_OP_WAIT, expected,
-	    (void *)(uintptr_t)sizeof(*deadline),
-	    __DECONST(struct timespec *, deadline));
+	waituntil(address, UMTX_OP_WAIT, expected, deadline);
 }
 
 static void

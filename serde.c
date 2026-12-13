@@ -150,7 +150,8 @@ l_ck_epoch_record_gc(lua_State *L)
 
 	record = checkcookie(L, 1, CK_EPOCH_RECORD_METATABLE);
 
-	ck_epoch_reclaim(record);
+	/* Other threads may still be reading maps that this one retired. */
+	ck_epoch_barrier(record);
 	ck_epoch_unregister(record);
 	return (0);
 }
